@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a1628">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Bruno Biron — Coaching Sportif</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1628;--navy2:#0f1f3d;--navy3:#162850;
+  --blue:#1565c0;--blue2:#1976d2;--sky:#29b6f6;--sky2:#4fc3f7;
+  --white:#ffffff;--muted:#6b82a8;--border:#1e3256;--border2:#243d6a;
+  --text:#e8eef8;--green:#00c853;--green2:#00e676;--amber:#ffab00;
+  --red:#ef5350;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Open Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 100% 0%,rgba(21,101,192,.2) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 0% 100%,rgba(41,182,246,.09) 0%,transparent 55%);pointer-events:none;z-index:0;}
+#app{position:relative;z-index:1;}
+.view{display:none;padding:0 0 100px;animation:fadeUp .3s ease;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;overflow:hidden;}
+.app-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.header-logo{display:flex;align-items:center;gap:11px;}
+.header-logo img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(41,182,246,.4);box-shadow:0 0 12px rgba(41,182,246,.2);}
+.header-name{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--white);line-height:1.1;}
+.header-name span{color:var(--sky);}
+.header-sub{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin-top:1px;}
+.mode-badge{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.mode-badge.coach{color:var(--amber);background:rgba(255,171,0,.1);border:1px solid rgba(255,171,0,.3);}
+.mode-badge.client{color:var(--green2);background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.3);}
+
+/* CONTENT PADDING */
+.pg{padding:18px 18px 0;}
+
+/* HERO CARD */
+.hero-card{background:linear-gradient(135deg,var(--navy3),#1a3060);border:1px solid var(--border2);border-radius:20px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;top:-50px;right:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(41,182,246,.12) 0%,transparent 70%);}
+.hero-eyebrow{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--sky);margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.hero-eyebrow::before{content:'';display:block;width:16px;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.hero-h1{font-family:'Montserrat',sans-serif;font-size:clamp(22px,6vw,30px);font-weight:900;text-transform:uppercase;line-height:1.05;margin-bottom:8px;}
+.hero-h1 em{font-style:normal;color:var(--sky);}
+.hero-sub{color:var(--muted);font-size:13px;line-height:1.6;position:relative;z-index:1;}
+
+/* STATS */
+.stats-strip{display:flex;background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:18px;}
+.stat-cell{flex:1;padding:12px 8px;text-align:center;border-right:1px solid var(--border);}
+.stat-cell:last-child{border-right:none;}
+.stat-num{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--blue2),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:2px;}
+.stat-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+
+/* CTA */
+.cta-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:var(--white);font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;padding:15px 20px;border:none;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,box-shadow .2s;margin-bottom:14px;box-shadow:0 5px 18px rgba(21,101,192,.38);position:relative;overflow:hidden;}
+.cta-btn::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:shimmer 3s infinite;}
+@keyframes shimmer{to{left:160%}}
+.cta-btn:active{transform:scale(.97);}
+
+/* SECTION LABEL */
+.section-label{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* QUIZ CARDS */
+.quiz-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;}
+.quiz-card-top{padding:14px 14px 0;display:flex;align-items:flex-start;gap:12px;}
+.quiz-icon{width:42px;height:42px;background:rgba(41,182,246,.1);border:1px solid rgba(41,182,246,.2);border-radius:11px;display:grid;place-items:center;font-size:19px;flex-shrink:0;}
+.quiz-info{flex:1;min-width:0;}
+.quiz-info strong{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.quiz-info span{color:var(--muted);font-size:11px;}
+.resp-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.25);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:700;color:var(--green2);font-family:'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.07em;margin-top:4px;cursor:pointer;transition:background .15s;}
+.resp-badge:active{background:rgba(0,200,83,.2);}
+.resp-badge.zero{background:rgba(107,130,168,.08);border-color:rgba(107,130,168,.2);color:var(--muted);}
+.quiz-actions-row{display:flex;gap:7px;padding:10px 14px 14px;}
+.qa-btn{flex:1;padding:8px 6px;border-radius:9px;border:1px solid var(--border);background:var(--navy);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;}
+.qa-btn:active{transform:scale(.96);}
+.qa-btn.share{border-color:rgba(0,200,83,.35);color:var(--green2);background:rgba(0,200,83,.06);}
+.qa-btn.preview{border-color:rgba(255,171,0,.3);color:var(--amber);}
+.qa-btn.edit{border-color:rgba(41,182,246,.3);color:var(--sky);}
+.qa-btn.del{border-color:rgba(239,83,80,.25);color:#ff6b6b;}
+
+.empty-state{text-align:center;padding:32px 18px;color:var(--muted);}
+.empty-state .emoji{font-size:40px;display:block;margin-bottom:10px;}
+.empty-state p{font-size:14px;line-height:1.6;}
+
+/* ── RESPONSES VIEW ── */
+.resp-header{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);padding:16px 18px;position:sticky;top:0;z-index:10;}
+.resp-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.resp-topbar{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.back-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text);font-size:17px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:all .15s;}
+.back-btn:active{background:var(--border2);}
+.resp-quiz-title{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.response-entry{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;}
+.re-header{padding:12px 15px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.re-header:active{background:var(--navy3);}
+.re-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--sky));display:grid;place-items:center;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:900;color:var(--white);flex-shrink:0;}
+.re-info{flex:1;min-width:0;}
+.re-name{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px;}
+.re-date{font-size:11px;color:var(--muted);}
+.re-chevron{font-size:18px;color:var(--muted);transition:transform .2s;}
+.re-chevron.open{transform:rotate(90deg);}
+.re-body{display:none;padding:12px 15px;}
+.re-body.open{display:block;}
+.re-qa{padding:8px 0;border-bottom:1px solid var(--border);}
+.re-qa:last-child{border-bottom:none;}
+.re-q{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.re-a{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;}
+.re-del-btn{font-size:11px;color:#ff6b6b;background:rgba(239,83,80,.1);border:1px solid rgba(239,83,80,.25);border-radius:6px;padding:4px 10px;cursor:pointer;margin-top:10px;font-family:'Montserrat',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+
+/* BUILDER */
+.builder-hdr{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);padding:16px 18px 18px;position:relative;overflow:hidden;}
+.builder-hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.page-eyebrow{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.page-eyebrow::before{content:'';display:block;width:13px;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.page-title{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;text-transform:uppercase;line-height:1.05;}
+
+.field-group{margin-bottom:16px;}
+.field-group label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:7px;}
+input[type="text"],input[type="email"],textarea,select{width:100%;background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'Open Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+input:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(41,182,246,.1);}
+textarea{resize:vertical;min-height:66px;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b82a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:38px;}
+select option{background:var(--navy2);}
+
+.q-card{background:var(--navy2);border:1px solid var(--border);border-left:3px solid var(--blue2);border-radius:var(--radius);padding:14px;margin-bottom:9px;animation:fadeUp .2s ease;}
+.q-card-hdr{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.q-num{width:26px;height:26px;background:linear-gradient(135deg,var(--blue),var(--sky));border-radius:6px;display:grid;place-items:center;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:900;color:var(--white);flex-shrink:0;}
+.q-badge{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 7px;border-radius:4px;background:rgba(41,182,246,.1);color:var(--sky);border:1px solid rgba(41,182,246,.2);flex-shrink:0;}
+.q-del{margin-left:auto;width:26px;height:26px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;display:grid;place-items:center;transition:all .15s;}
+.q-del:active{background:rgba(255,90,90,.1);color:#ff6b6b;border-color:#ff6b6b;}
+.opt-row{display:flex;align-items:center;gap:7px;margin-bottom:7px;animation:fadeUp .2s ease;}
+.opt-row input{flex:1;padding:9px 13px;font-size:14px;}
+.opt-rm{width:29px;height:29px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center;transition:all .15s;}
+.opt-rm:active{background:rgba(255,90,90,.1);color:#ff6b6b;}
+
+/* BUTTONS */
+.btn{width:100%;padding:13px;border-radius:var(--radius);font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;cursor:pointer;border:none;transition:transform .15s,box-shadow .15s;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.35;cursor:default;transform:none!important;}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:var(--white);box-shadow:0 4px 14px rgba(21,101,192,.35);}
+.btn-green{background:linear-gradient(135deg,#00695c,var(--green));color:var(--white);box-shadow:0 4px 14px rgba(0,200,83,.28);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text);font-size:12px;}
+.btn-ghost{background:var(--navy2);color:var(--text);font-size:12px;border:1px solid var(--border);}
+.btn-sm{width:auto;padding:8px 14px;font-size:11px;display:inline-flex;align-items:center;gap:5px;border-radius:8px;}
+.btn-row{display:flex;gap:9px;margin-bottom:10px;}
+.btn-row .btn{flex:1;}
+.req{color:var(--sky);margin-left:2px;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* RUNNER */
+.runner-hdr{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);padding:13px 18px 14px;position:sticky;top:0;z-index:10;overflow:hidden;}
+.runner-hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.runner-topbar{display:flex;align-items:center;gap:11px;margin-bottom:12px;}
+.runner-name{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.prog-lbl{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+.prog-pct{font-family:'Montserrat',sans-serif;font-size:18px;font-weight:900;background:linear-gradient(135deg,var(--blue2),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.prog-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--sky));border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+.runner-body{padding:20px 18px 0;}
+.q-block{animation:fadeUp .26s ease;}
+.q-tag{display:inline-flex;align-items:center;gap:6px;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.18em;color:var(--sky);margin-bottom:11px;}
+.q-tag::before{content:'';display:block;width:13px;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.q-text{font-family:'Montserrat',sans-serif;font-size:clamp(16px,4.5vw,21px);font-weight:800;line-height:1.25;margin-bottom:20px;}
+
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;}
+.choice-btn{background:var(--navy2);border:2px solid var(--border);border-radius:11px;padding:13px 16px;color:var(--text);font-family:'Open Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;transition:border-color .15s,background .15s,transform .1s;}
+.choice-btn.selected{border-color:var(--sky);background:rgba(41,182,246,.07);}
+.choice-btn:active{transform:scale(.98);}
+.choice-circle{width:21px;height:21px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:grid;place-items:center;transition:all .15s;}
+.choice-btn.selected .choice-circle{border-color:var(--sky);background:linear-gradient(135deg,var(--blue),var(--sky));}
+.chk{font-size:10px;opacity:0;transition:opacity .15s;color:#fff;}
+.choice-btn.selected .chk{opacity:1;}
+.yesno-row{display:flex;gap:11px;margin-bottom:24px;}
+.yesno-btn{flex:1;padding:19px 10px;border-radius:13px;border:2px solid var(--border);background:var(--navy2);font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s;color:var(--text);}
+.yesno-btn .big{font-size:28px;line-height:1;}
+.yesno-btn.yes.selected{border-color:var(--green2);background:rgba(0,230,118,.07);color:var(--green2);}
+.yesno-btn.no.selected{border-color:#64b5f6;background:rgba(100,181,246,.07);color:#64b5f6;}
+.yesno-btn:active{transform:scale(.97);}
+.rating-wrap{margin-bottom:24px;}
+.rating-track{display:flex;gap:7px;justify-content:center;margin-bottom:9px;}
+.rate-btn{width:50px;height:50px;border-radius:10px;border:2px solid var(--border);background:var(--navy2);font-family:'Montserrat',sans-serif;font-size:16px;font-weight:900;color:var(--muted);cursor:pointer;display:grid;place-items:center;transition:all .15s;}
+.rate-btn.selected{border-color:var(--sky);background:rgba(41,182,246,.12);color:var(--sky);transform:scale(1.09);box-shadow:0 3px 12px rgba(41,182,246,.2);}
+.rate-btn:active{transform:scale(.96);}
+.rating-lbl{text-align:center;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;}
+.rating-lbl.active{color:var(--sky);}
+.quiz-nav{display:flex;gap:9px;}
+.quiz-nav .btn{flex:1;}
+
+/* SEND */
+.send-body{padding:20px 18px 0;}
+.finish-hero{text-align:center;margin-bottom:22px;}
+.finish-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--blue),var(--sky));border-radius:18px;display:grid;place-items:center;font-size:34px;margin:0 auto 12px;box-shadow:0 7px 24px rgba(21,101,192,.38);}
+.finish-title{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;text-transform:uppercase;margin-bottom:5px;}
+.finish-sub{color:var(--muted);font-size:13px;}
+.answers-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;}
+.ans-hdr{background:linear-gradient(135deg,rgba(21,101,192,.16),rgba(41,182,246,.06));border-bottom:1px solid var(--border);padding:11px 16px;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em;color:var(--sky);}
+.ans-row{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;}
+.ans-row:last-child{border-bottom:none;}
+.ans-num{width:22px;height:22px;background:linear-gradient(135deg,var(--blue),var(--sky));border-radius:5px;display:grid;place-items:center;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:900;color:var(--white);flex-shrink:0;margin-top:1px;}
+.ans-c{flex:1;}
+.ans-q{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.ans-a{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;}
+.email-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:16px;}
+.email-card .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:6px;display:block;}
+.email-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5;display:flex;gap:5px;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,22,40,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--border);display:flex;padding:7px 0 env(safe-area-inset-bottom,7px);z-index:100;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px;border-radius:10px;margin:0 5px;transition:background .15s;position:relative;}
+.nav-item:active{background:var(--border);}
+.nav-item.active::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:18px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.nav-icon{font-size:20px;}
+.nav-label{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);transition:color .15s;}
+.nav-item.active .nav-label{color:var(--sky);}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--navy2);border:1px solid var(--border2);border-top:2px solid var(--sky);border-radius:20px 20px 0 0;padding:18px 18px 38px;width:100%;max-width:500px;animation:slideUp .3s ease;max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:34px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;text-align:center;margin-bottom:16px;}
+
+/* SHARE MODAL */
+.share-qname{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;text-align:center;color:var(--sky);margin-bottom:16px;}
+.share-link-box{background:var(--navy);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;margin-bottom:12px;word-break:break-all;font-size:11px;color:var(--muted);line-height:1.5;}
+.share-info{background:rgba(0,200,83,.06);border:1px solid rgba(0,200,83,.18);border-radius:10px;padding:12px 14px;margin-bottom:16px;}
+.share-info p{font-size:12px;color:var(--green2);line-height:1.6;}
+.share-info strong{font-weight:700;display:block;margin-bottom:3px;font-family:'Montserrat',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.1em;}
+
+/* CLIENT VIEW */
+#client-view{display:none;min-height:100vh;}
+#client-view.active{display:block;}
+.client-hdr{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);padding:14px 18px;text-align:center;position:relative;}
+.client-hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky));}
+.client-logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(41,182,246,.4);box-shadow:0 0 12px rgba(41,182,246,.2);margin:0 auto 8px;}
+.client-cname{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--white);}
+.client-cname span{color:var(--sky);}
+.client-csub{font-size:10px;color:var(--muted);margin-top:1px;text-transform:uppercase;letter-spacing:.12em;font-weight:600;}
+.client-greeting{padding:20px 18px 0;}
+.client-gname{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--sky);margin-bottom:4px;}
+.client-gtitle{font-family:'Montserrat',sans-serif;font-size:clamp(19px,5vw,25px);font-weight:900;text-transform:uppercase;line-height:1.05;margin-bottom:6px;}
+.client-gdesc{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:20px;}
+.client-body{padding:0 18px;}
+
+/* LOADING */
+.loading{text-align:center;padding:48px 20px;color:var(--muted);}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--sky);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(14px);background:linear-gradient(135deg,var(--blue),var(--blue2));color:var(--white);padding:10px 18px;border-radius:50px;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;z-index:999;pointer-events:none;box-shadow:0 4px 14px rgba(21,101,192,.42);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{background:linear-gradient(135deg,#00695c,var(--green));}
+.toast.err{background:linear-gradient(135deg,#c62828,#ef5350);}
+.toast.info{background:linear-gradient(135deg,#0277bd,var(--sky));}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════════════════════════════
+     LOGO
+══════════════════════════════════════ -->
+<script>
+const LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/7QBEUGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAACgcAigAIkZCTUQzMDAwMDJiNTAxMDAwMDBmMGEwMDAwMTMwYzAwMDAA/9sAxAAJCAgQCxAQDw8QFxESERcYGBQUGBgaFhgXGBYaGxwbHR0bHBscGh8gHxocHR8iIh8dICYmJiAmIyMmKiYqJSUeEQAIAAcABwAOAAoADgAMAA0ADQAMABMADQAPAA0AEwARABEADgAOABEAEQAUAA8AEAAPABAADwAUABYAEwASABMAEwASABMAFgAUABIAEQAPABEAEgAUABUAEwAWABYAEwAVABYAEQATABEAFgAVABYAFgAVACAAIwAgACAAIAEL/8IAEQgAzgDOAwEiAAIRAQMRAf/EAIAAAQABBQEBAAAAAAAAAAAAAAABAwQFBgcCCBAAAgAEAwMHCQYFBQAAAAAAAQIAAwQREiExBRNBFCIwMlFhcUBCUFKBkaGx0QYgI2LB8BAVM3ByU4KSovERAAECAwYGAwEAAAAAAAAAAAEAESEx8BBBUWFxgUCRobHB0TBw4fH/2gAIAQEAAAAA7cACQiQEAAAATAAAAAAAAAAAAAAAAAAAAAAAChrWm1N2bKgAALflvJs/tOD6J0CpAAAazyCWV23k30FmoAAJck5JkN2xlLD9f6CgAAcq47uvWLrjms9u3xAAA1/566vhNdubbvGTAAB40HUNZZPqO5AABI1/E+tiyMkAAc4oXk2eQx++axd29a1yuyAA5JkPdnlcPl9ixVG9scjR28ADD4Szuak3GNrW1/tFcAA161uYoXniyvKudAAAAAAAAAAAAAAAAAAAAAAEwAAAJiQgAATEwk//2gAKAgIAAwAAAAAAAAAQACQAEAAkEJBAJJip4jzTrCEiBJPnP675m3ucTmgAQkq08zh7G5zGD1rbPHsAAlkMdk8Lb3GD2MQkAqU0zE+fdCCbe8QkQVafqCIq2r1SqUbpIgE1LdMwiPVOuhICBIAISAISISAAAAAB/9oACAEBAAE/Af7gTJgTWKvaiyP6jiX+XrP7om/aOVwWa3eWC/WJX2klHUTU9ocRTbQWajOjrMtw6p9t9I2dVPUYy4tpYdx8kmzMAvG19r7m6Szeaes3qdw7/lDMWJJNydTGx3lJUIZ1sOeugPC8faMyZrS9zZnzxFezhcjKKOlEvFMfRBzj46L4tp8Y2VtnlK4bBZqaqPOUdnhCtiFxx8jr6oSQ0w6Sxl/k2kGrlnMtrDzkTUxJnCbew0ilp3qXwS8gOu/Bfqe73xV0yU6BTbCvUTUs/rNBJo5qTJZ0zH6iKOaG6vVcB18D5H9o5n4QHrTTf/aIBtFMpeZc58TFHRNVsVTmS167j5L3/KNo1m8tTyFwSU0Ghc9pvn+7xTIyrztYrnuwHZGwXvIp+7GvuPkf2ilXkk/6c2/sYW+f8KCiacyyFyLZzG9VfrwETayn2cgl6BRoov8Au8VTSHk46hbJa/PGY/W/hEo419/j/wC2iplbtrcI2JKwyacflZ/+Ry8jrqcTAyt1Zgwt3dhh6dpM3dzBYq2f7742e60dKahuvPNxf/qPdnAqgpxhN7M1xPzVB7ban4RWGoqmvNcHsHAeAiTK3a2iXSGsqBLHVHXPYo1+kUyatawOSjsUaeRsoYWMbV2XyhD68tSUftA80xtSrwLSKBdVkqfawt8hHL/y/GOX/l+MUyT6v+mmFeMw6D2/SNn7OWSuBND13Orn6eTJRYMYFsJsACLiwLG1vbEzYsptadPYSvyiVseUhutPLHjdvnC03rG9uGg93kVXtWcKiZJltJRZYGczLP3wNtTzTS5mFRNmTMC5GxHbEnaVRLqDJqN2bIXJS+VoTas0ULVT4ceeEWy1sOMVW2pkibIQhbYUM7LTGeGcTdsmW1WSAZcjCF7S7RM2hWSNy80Syk1gMABxDFFXO3Mt3GoGXjEuvm4peaNj81dR4w20GHKDlhlZL4wKyejSseC0wjIa5xyudOMwysIRCRc8bRM2pM3Mt1AxuT4c2ErTMeSq2s6lm/fj0rbLqS89jIkvvWJDObley0HYbsKSU5DS5WLeZnMngONoptjPKSqlgKN5cS344TwMLs2rmy5VNMVElIRdgblgIm7Jeca0vb8YAS+4Lp4Z2j+STzSuhI3rTA5zyIAta8CjqambJaoVESSbhVN7mNpSHnS8CdovwyESaGZvFcqksLwXzo/l80yihtieZibPhEnZ26nYlUYMOXapiXS1MtGlKFs1+ffthKAq8niktSPEnujZ9A8iYzNpay58L9NXS3mJZO1bi+G6g5i/fDUU3eqy5KuEjnnIKDdbccTceyBQTwjqzYjZcPOtxxPe/DFl/jCUc4TFYgWSWAtmNsYB4HPUwlPPRZijO8pVVsXnBf1Y6w9JNmNIuLLLFmGO/Ee/IfGKGjmy5jvMa+LgCeLE5+GQFrQKCcQ4vbG6m5JY4QSTe1rjQDTKOQTQ0sXxKmCz4iCMJJbm/m08Il7OnbucHe7OBazNYG9yfEXytwAyidQTGuqNhQlAMybKtyfexA10iWmBQo4DyB5LkzSBmeo19Mhlbhxh6aaUKrzbm9sRyyFhfxzMPJdt4bZnqNfQEAae+NxNF875sezzbL9YFNMUWvizA11UA/qc/CJ0lzKVQOcLXscvb3Xjkz4i17WthGfBfHS/dApZuHLK9siSdAdc+JgUrDCdSqZXPnRJpmVrsb4QAPYNde2/9v8A/9oACAECAAEEAPRgUncPG5bolXFJoUSZSIryt+ehp4QgTKpnnxN6EGyTd9u5MV9ag6DctBkmN00c+DSPHJGhqR1+9vmjHG8jHh5Q0coaOUt0G+jexvo37RvW9Gf/2gAIAQIABT8A9GaC8ebCs2gW176593REAcco8+PxWmc2Ex8OidfGLs3VWHVnTm+bEtbaQzdFu07+dHObrQuBOht32+MW77W9se2MK4utH777RxW3bfLW3zgXIHncfV1+XRc71Y7P/I7G01/LGJfW9Mf/2gAIAQMAAQQA9GEgb1YaoUdC7YZm1ZjS9pTHp54ldDOiouaelSVRc6X0JF50oy05Umy9mzOh3gjeCMaxiQLtGWRtBClfLb726jDGGHl4+QJHIUhaGWPvtTBuTLHJlHJFjkyj0X//2gAIAQMABT8A9G+dDrL1ZrkWGVvHogSeAv7ob+g2en7tH4KyOd3nq+MTd22btmfDu7OiVoARBd5mQ7hxMIVlsMQ67HO574qZhc88E2AGRhV8B0W8dc2w2XtzjmpLAGvie05xMabNyv8AHob90ey8eyAzEWwi5y4QL5jXh3YvlHmtf1bZ6Xv4Wg2BNzhIy9fT5/f7/wCKsufOyJ42jt48fWjq3XXQ+twhlbO6m4+Vvh0HE5xxb3xxOYtrwjt9/bFu439Gf//aAAgBAQEBPxD7ADuc5C86BbH8xtla5CIQYpt2dOiGZBh5Afd8eEAc44DE3BGPVF180IGiCRJOZWcOrtjTwv60CgcmYoo2IvYhgM4iHBy1V0SGC5MRLGPRDAZkQGjyTkMBiazUTSnBw0VTAzmqHg+xKNuDMK2ITgGbISkJqqAS7woai/yaKBpzi83ZACXY6lFM/ERuDbXEWoARAaoulGnaQoOchhLkg4pHgCcDHQGRcg4dGNzcb3ZwfW588RUNwP2MglZukR6c4oTchRKyc00Pe8nMq4IaZyITSA0B4MYAcGarMKfayoRQbV6TavSOtU3vaJGoahoBcEA0BIcLclelFCUm9jsgNAhkTWdiAaA4GIbDzEsDI81oJ5s26zyBE6/xPe0GXkijksNJaDXQmwdUzTmo1ugywvns7qLJNKFDNDoS+ZQFQyMDnVdrofK6ZJgSJwI5Ih/bYDnYunbTyyhzYVN4qD3bkF4SXMYcR3Ud8bFEJacKWVb3CFKRPNIFlPRP2+aeczrciyZBMEr1hgbD5wkBSKjCAslv4VqyQeZdCCScOeYS1iRcvBJxkNg3kLHJmFmAPgAgDKzJnwA5UEL7tST1PAcqJF+gKYLcIbiSPYX7EBeQvQYaO6iUm1ayLscEyBmc85A8h6QRcygkx/LYaIZhmN19Mc1nnj5upgfX/wD/2Q==";
+</script>
+
+<!-- ══════════════════════════════════════
+     COACH VIEW
+══════════════════════════════════════ -->
+<div id="coach-view">
+  <div class="app-header">
+    <div class="header-logo">
+      <img id="coach-logo" alt="BB">
+      <div><div class="header-name">Bruno <span>Biron</span></div><div class="header-sub">Conseiller sportif</div></div>
+    </div>
+    <div class="mode-badge coach">👨‍💼 Coach</div>
+  </div>
+
+  <!-- HOME -->
+  <div id="view-home" class="view active">
+    <div class="pg">
+      <div class="hero-card">
+        <div class="hero-eyebrow">Espace Coach</div>
+        <h1 class="hero-h1">Gérez vos<br><em>questionnaires</em><br>& réponses clients</h1>
+        <p class="hero-sub">Créez un questionnaire, envoyez le lien à votre client et consultez ses réponses ici.</p>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-cell"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Formulaires</div></div>
+        <div class="stat-cell"><div class="stat-num" id="stat-resp">0</div><div class="stat-lbl">Réponses</div></div>
+        <div class="stat-cell"><div class="stat-num">3</div><div class="stat-lbl">Types</div></div>
+      </div>
+      <button class="cta-btn" onclick="navTo('view-builder','nav-builder')">＋ Nouveau questionnaire</button>
+      <div class="section-label">Mes questionnaires</div>
+      <div id="quiz-list"></div>
+    </div>
+  </div>
+
+  <!-- RESPONSES -->
+  <div id="view-responses" class="view">
+    <div class="resp-header">
+      <div class="resp-topbar">
+        <button class="back-btn" onclick="navTo('view-home','nav-home')">←</button>
+        <div class="runner-name" id="resp-quiz-title">Réponses</div>
+      </div>
+    </div>
+    <div class="pg" id="resp-list" style="padding-top:16px;"></div>
+  </div>
+
+  <!-- BUILDER -->
+  <div id="view-builder" class="view">
+    <div class="builder-hdr">
+      <div class="page-eyebrow">Créer</div>
+      <div class="page-title">Nouveau<br>questionnaire</div>
+    </div>
+    <div class="pg" style="padding-top:18px;">
+      <div class="field-group"><label>Titre <span class="req">*</span></label><input type="text" id="quiz-title" placeholder="Ex : Bilan de séance S3" maxlength="80"></div>
+      <div class="field-group"><label>Description</label><textarea id="quiz-desc" placeholder="Instructions pour le client…" rows="2"></textarea></div>
+      <div class="field-group"><label>Votre email (pour recevoir les réponses)</label><input type="email" id="quiz-email" placeholder="bruno@coach.com"></div>
+      <div class="divider"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;">Questions</div>
+        <button class="btn btn-outline btn-sm" onclick="openAddQ()">＋ Ajouter</button>
+      </div>
+      <div id="questions-list"><div class="empty-state"><span class="emoji">📋</span><p>Aucune question.<br>Appuyez sur "＋ Ajouter".</p></div></div>
+      <div class="btn-row" style="margin-top:13px;">
+        <button class="btn btn-outline" onclick="cancelBuilder()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveQuiz()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUNNER (aperçu coach) -->
+  <div id="view-runner" class="view">
+    <div class="runner-hdr">
+      <div class="runner-topbar"><button class="back-btn" onclick="confirmExit()">←</button><div class="runner-name" id="runner-title">—</div></div>
+      <div class="prog-meta"><div class="prog-lbl" id="runner-meta">Q 1/1</div><div class="prog-pct" id="runner-pct">0%</div></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="runner-body"><div id="question-block"></div><div class="quiz-nav" id="quiz-nav"></div></div>
+  </div>
+
+  <!-- SEND (aperçu coach) -->
+  <div id="view-send" class="view">
+    <div class="runner-hdr"><div class="runner-topbar"><button class="back-btn" onclick="showView('view-runner')">←</button><span style="color:var(--muted);font-size:13px;font-weight:600;">Aperçu résultats</span></div></div>
+    <div class="send-body">
+      <div class="finish-hero"><div class="finish-icon">🏆</div><div class="finish-title">Terminé !</div><div class="finish-sub">Aperçu coach.</div></div>
+      <div class="answers-card"><div class="ans-hdr">📋 Récapitulatif</div><div id="answers-summary"></div></div>
+      <div class="email-card"><span class="lbl">Envoyer à <span class="req">*</span></span><input type="email" id="send-email" placeholder="bruno@coach.com"><div class="email-note"><span>ℹ️</span><span>Votre application email s'ouvrira.</span></div></div>
+      <button class="btn btn-primary" onclick="sendByEmail()" style="margin-bottom:10px;">📧 Envoyer le rapport</button>
+      <button class="btn btn-outline" onclick="showView('view-home')">🏠 Retour</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="navTo('view-home','nav-home')"><div class="nav-icon">🏠</div><div class="nav-label">Accueil</div></div>
+    <div class="nav-item" id="nav-builder" onclick="navTo('view-builder','nav-builder')"><div class="nav-icon">＋</div><div class="nav-label">Créer</div></div>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════
+     CLIENT VIEW
+══════════════════════════════════════ -->
+<div id="client-view">
+  <div class="client-hdr">
+    <img id="client-logo" class="client-logo" alt="BB">
+    <div class="client-cname">Bruno <span>Biron</span></div>
+    <div class="client-csub">Conseiller sportif · Coaching</div>
+  </div>
+  <div id="cl-loading" class="loading"><div class="spinner"></div><p>Chargement…</p></div>
+  <div id="cl-notfound" style="display:none;"><div class="empty-state" style="padding-top:60px;"><span class="emoji">🔍</span><p><strong>Questionnaire introuvable</strong><br><br>Ce lien ne correspond à aucun formulaire.<br>Contactez Bruno pour un nouveau lien.</p></div></div>
+  <div id="cl-runner" style="display:none;">
+    <div class="client-greeting">
+      <div class="client-gname" id="cl-gname"></div>
+      <div class="client-gtitle" id="cl-qtitle">—</div>
+      <div class="client-gdesc" id="cl-qdesc"></div>
+    </div>
+    <div class="client-body">
+      <div class="prog-meta"><div class="prog-lbl" id="cl-meta">Q 1/1</div><div class="prog-pct" id="cl-pct">0%</div></div>
+      <div class="prog-track" style="margin-bottom:20px;"><div class="prog-fill" id="cl-fill" style="width:0%"></div></div>
+      <div id="cl-qblock"></div>
+      <div class="quiz-nav" id="cl-nav"></div>
+    </div>
+  </div>
+  <div id="cl-send" style="display:none;">
+    <div class="send-body">
+      <div class="finish-hero"><div class="finish-icon">🏆</div><div class="finish-title">Merci !</div><div class="finish-sub" id="cl-finish-sub">Vos réponses sont prêtes.</div></div>
+      <div class="answers-card"><div class="ans-hdr">📋 Vos réponses</div><div id="cl-answers-summary"></div></div>
+      <div class="email-card"><span class="lbl">Votre email (optionnel)</span><input type="email" id="cl-email" placeholder="votre@email.com"><div class="email-note"><span>ℹ️</span><span>Votre application email s'ouvrira pour envoyer vos réponses à Bruno.</span></div></div>
+      <button class="btn btn-green" onclick="clientSend()" style="margin-bottom:10px;">📧 Envoyer mes réponses à Bruno</button>
+      <div id="cl-already-sent" style="display:none;text-align:center;margin-top:12px;"><div style="font-size:12px;color:var(--green2);font-family:'Montserrat',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">✅ Réponses enregistrées chez Bruno</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-add-q" onclick="closeModalIf(event,'modal-add-q')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nouvelle question</div>
+    <div class="field-group"><label>Texte <span class="req">*</span></label><input type="text" id="new-q-text" placeholder="Ex : Avez-vous ressenti des douleurs ?"></div>
+    <div class="field-group"><label>Type</label>
+      <select id="new-q-type" onchange="toggleOptFields()">
+        <option value="choice">🔘 Choix multiple</option>
+        <option value="yesno">✅ Oui / Non</option>
+        <option value="rating">⭐ Évaluation 1–5</option>
+      </select>
+    </div>
+    <div id="opts-builder">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;">Options</div>
+      <div id="opts-list"></div>
+      <button class="btn btn-outline btn-sm" onclick="addOptField()" style="margin-top:4px;">＋ Option</button>
+    </div>
+    <div class="divider"></div>
+    <div class="btn-row"><button class="btn btn-outline" onclick="closeModal('modal-add-q')">Annuler</button><button class="btn btn-primary" onclick="confirmAddQ()">Ajouter ✓</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-share" onclick="closeModalIf(event,'modal-share')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📤 Envoyer au client</div>
+    <div class="share-qname" id="share-qname"></div>
+    <div class="field-group"><label>Prénom du client</label><input type="text" id="share-cname" placeholder="Ex : Magali" oninput="updateShareLink()"></div>
+    <div class="field-group"><label>Email du client</label><input type="email" id="share-cemail" placeholder="client@email.com"></div>
+    <div class="share-info"><strong>💡 Comment ça fonctionne</strong><p>Le client ouvre le lien et ne voit <strong>que</strong> son questionnaire. Ses réponses apparaissent automatiquement dans votre espace coach, sans action de sa part.</p></div>
+    <div class="share-link-box" id="share-link">Le lien s'affichera ici…</div>
+    <div class="btn-row">
+      <button class="btn btn-outline btn-sm" style="flex:1" onclick="copyLink()">📋 Copier</button>
+      <button class="btn btn-primary btn-sm" style="flex:1" onclick="sendShareEmail()">📧 Envoyer</button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-outline" onclick="closeModal('modal-share')">Fermer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div><!-- #app -->
+
+<script>
+// ══════════════════════════════════════
+//  INIT LOGOS
+// ══════════════════════════════════════
+document.getElementById('coach-logo').src = LOGO;
+document.getElementById('client-logo').src = LOGO;
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let quizzes = JSON.parse(localStorage.getItem('bb_v3') || '[]');
+let editingIdx=-1, currentQs=[];
+let activeQuiz=null, qIdx=0, answers={};
+let shareIdx=-1;
+let clientAnswers={}, clientQIdx=0;
+
+function saveLocal(){ localStorage.setItem('bb_v3',JSON.stringify(quizzes)); }
+
+// ══════════════════════════════════════
+//  MODE DETECTION
+// ══════════════════════════════════════
+function urlParam(k){ return new URLSearchParams(window.location.search).get(k); }
+
+async function init(){
+  const qId = urlParam('q');
+  const clientName = urlParam('client')||'';
+
+  if(qId){
+    document.getElementById('coach-view').style.display='none';
+    document.getElementById('client-view').classList.add('active');
+    await initClientMode(qId, clientName);
+  } else {
+    document.getElementById('coach-view').style.display='block';
+    document.getElementById('client-view').style.display='none';
+    seedData();
+    renderQuizList();
+    updateStats();
+  }
+}
+
+// ══════════════════════════════════════
+//  CLIENT MODE  — storage shared
+// ══════════════════════════════════════
+async function initClientMode(qId, clientName){
+  // Try to load quiz from shared storage first, then fall back to local
+  let quiz = quizzes.find(q=>q.id===qId);
+
+  if(!quiz){
+    try {
+      const res = await window.storage.get('quiz:'+qId, true);
+      if(res && res.value) quiz = JSON.parse(res.value);
+    } catch(e){}
+  }
+
+  document.getElementById('cl-loading').style.display='none';
+
+  if(!quiz){
+    document.getElementById('cl-notfound').style.display='block';
+    return;
+  }
+
+  activeQuiz=quiz; clientQIdx=0; clientAnswers={};
+  document.getElementById('cl-gname').textContent = clientName?`Bonjour ${clientName} 👋`:'Bonjour 👋';
+  document.getElementById('cl-qtitle').textContent = quiz.title;
+  document.getElementById('cl-qdesc').textContent = quiz.description||'';
+  document.getElementById('cl-runner').style.display='block';
+  renderClientQ();
+}
+
+function renderClientQ(){
+  const q=activeQuiz.questions[clientQIdx];
+  const total=activeQuiz.questions.length;
+  const pct=Math.round((clientQIdx/total)*100);
+  document.getElementById('cl-fill').style.width=pct+'%';
+  document.getElementById('cl-pct').textContent=pct+'%';
+  document.getElementById('cl-meta').textContent=`Question ${clientQIdx+1} / ${total}`;
+  document.getElementById('cl-qblock').innerHTML=buildQHTML(q,clientAnswers[clientQIdx],'clAns');
+  const isLast=clientQIdx===total-1;
+  let nav=clientQIdx>0?`<button class="btn btn-ghost" onclick="clPrev()">← Précédent</button>`:'';
+  nav+=`<button class="btn btn-primary" onclick="${isLast?'clFinish()':'clNext()'}" ${clientAnswers[clientQIdx]?'':'disabled'}>${isLast?'✅ Terminer':'Suivant →'}</button>`;
+  document.getElementById('cl-nav').innerHTML=nav;
+  window.scrollTo(0,0);
+}
+function clAns(v){ clientAnswers[clientQIdx]=v; renderClientQ(); }
+function clNext(){ if(!clientAnswers[clientQIdx]){toast('Sélectionnez une réponse','err');return;} clientQIdx++; renderClientQ(); }
+function clPrev(){ clientQIdx--; renderClientQ(); }
+async function clFinish(){
+  if(!clientAnswers[clientQIdx]){toast('Sélectionnez une réponse','err');return;}
+  document.getElementById('cl-runner').style.display='none';
+  document.getElementById('cl-send').style.display='block';
+  const cn=urlParam('client')||'';
+  document.getElementById('cl-finish-sub').textContent=cn?`Merci ${cn} ! Envoyez vos réponses à Bruno.`:'Envoyez vos réponses à Bruno Biron.';
+  // Render summary
+  document.getElementById('cl-answers-summary').innerHTML=buildAnswerRows(activeQuiz, clientAnswers);
+  // ── SAVE to shared storage ──
+  try {
+    const entry = {
+      quizId: activeQuiz.id,
+      quizTitle: activeQuiz.title,
+      clientName: urlParam('client')||'Anonyme',
+      date: new Date().toISOString(),
+      answers: clientAnswers,
+      questions: activeQuiz.questions
+    };
+    const key = 'resp:'+activeQuiz.id+':'+Date.now();
+    await window.storage.set(key, JSON.stringify(entry), true);
+    document.getElementById('cl-already-sent').style.display='block';
+    toast('Réponses enregistrées ✓','ok');
+  } catch(e){ console.warn('storage error',e); }
+  window.scrollTo(0,0);
+}
+function clientSend(){
+  const coachEmail=activeQuiz.email||'';
+  const clientEmail=document.getElementById('cl-email').value.trim();
+  const cn=urlParam('client')||'';
+  window.location.href=buildMailto(coachEmail, activeQuiz, clientAnswers, cn, clientEmail);
+  toast('Application email ouverte ✓','ok');
+}
+
+// ══════════════════════════════════════
+//  COACH NAV
+// ══════════════════════════════════════
+function showView(id){
+  document.querySelectorAll('#coach-view .view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function navTo(viewId,navId){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(navId)?.classList.add('active');
+  if(viewId==='view-builder') resetBuilder();
+  if(viewId==='view-home'){ renderQuizList(); updateStats(); }
+  showView(viewId);
+}
+
+// ══════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════
+function updateStats(){
+  document.getElementById('stat-total').textContent=quizzes.length;
+  // count responses from shared storage async
+  countResponses().then(n=>{ document.getElementById('stat-resp').textContent=n; });
+}
+async function countResponses(){
+  try{
+    const res=await window.storage.list('resp:', true);
+    return res && res.keys ? res.keys.length : 0;
+  }catch(e){ return 0; }
+}
+
+// ══════════════════════════════════════
+//  QUIZ LIST
+// ══════════════════════════════════════
+async function renderQuizList(){
+  const c=document.getElementById('quiz-list');
+  if(!quizzes.length){
+    c.innerHTML=`<div class="empty-state"><span class="emoji">📋</span><p>Aucun questionnaire.<br>Créez-en un !</p></div>`;
+    return;
+  }
+  // Get response counts per quiz
+  let respCounts={};
+  try{
+    const res=await window.storage.list('resp:', true);
+    if(res && res.keys){
+      res.keys.forEach(k=>{
+        const parts=k.split(':');
+        if(parts.length>=2){ const qid=parts[1]; respCounts[qid]=(respCounts[qid]||0)+1; }
+      });
+    }
+  }catch(e){}
+
+  c.innerHTML=quizzes.map((q,i)=>{
+    const n=respCounts[q.id]||0;
+    const badgeCls=n>0?'resp-badge':'resp-badge zero';
+    const badgeTxt=n>0?`${n} réponse${n>1?'s':''} →`:'0 réponse';
+    return `
+    <div class="quiz-card">
+      <div class="quiz-card-top">
+        <div class="quiz-icon">📋</div>
+        <div class="quiz-info">
+          <strong>${esc(q.title)}</strong>
+          <span>${q.questions.length} question${q.questions.length>1?'s':''}</span>
+          <div class="${badgeCls}" onclick="${n>0?`openResponses(${i})`:''}">${badgeTxt}</div>
+        </div>
+      </div>
+      <div class="quiz-actions-row">
+        <button class="qa-btn share" onclick="openShare(${i})">📤 Envoyer</button>
+        <button class="qa-btn preview" onclick="startPreview(${i})">▶ Aperçu</button>
+        <button class="qa-btn edit" onclick="editQuiz(${i})">✏️</button>
+        <button class="qa-btn del" onclick="deleteQuiz(${i})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteQuiz(i){
+  if(!confirm(`Supprimer "${quizzes[i].title}" ?`)) return;
+  quizzes.splice(i,1); saveLocal(); renderQuizList();
+  toast('Supprimé','ok');
+}
+function editQuiz(i){
+  editingIdx=i; const q=quizzes[i];
+  document.getElementById('quiz-title').value=q.title;
+  document.getElementById('quiz-desc').value=q.description||'';
+  document.getElementById('quiz-email').value=q.email||'';
+  currentQs=JSON.parse(JSON.stringify(q.questions));
+  renderBuilderQs();
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('nav-builder')?.classList.add('active');
+  showView('view-builder');
+}
+
+// ══════════════════════════════════════
+//  RESPONSES VIEW
+// ══════════════════════════════════════
+async function openResponses(i){
+  const quiz=quizzes[i];
+  document.getElementById('resp-quiz-title').textContent=quiz.title;
+  const list=document.getElementById('resp-list');
+  list.innerHTML=`<div class="loading"><div class="spinner"></div><p>Chargement…</p></div>`;
+  showView('view-responses');
+
+  try{
+    const keysRes=await window.storage.list('resp:'+quiz.id+':', true);
+    if(!keysRes || !keysRes.keys || !keysRes.keys.length){
+      list.innerHTML=`<div class="empty-state"><span class="emoji">📭</span><p>Aucune réponse pour l'instant.</p></div>`;
+      return;
+    }
+    // Load each response
+    const entries=[];
+    for(const key of keysRes.keys){
+      try{
+        const r=await window.storage.get(key, true);
+        if(r && r.value) entries.push({key, data:JSON.parse(r.value)});
+      }catch(e){}
+    }
+    // Sort newest first
+    entries.sort((a,b)=>new Date(b.data.date)-new Date(a.data.date));
+
+    list.innerHTML=entries.map((e,idx)=>{
+      const d=e.data;
+      const dateStr=new Date(d.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      const initials=(d.clientName||'A').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const rows=d.questions.map((q,qi)=>`
+        <div class="re-qa">
+          <div class="re-q">${esc(q.text)}</div>
+          <div class="re-a">${fmtAns(q,d.answers[qi])}</div>
+        </div>`).join('');
+      return `
+      <div class="response-entry" id="re-${idx}">
+        <div class="re-header" onclick="toggleResp(${idx})">
+          <div class="re-avatar">${initials}</div>
+          <div class="re-info">
+            <div class="re-name">${esc(d.clientName||'Anonyme')}</div>
+            <div class="re-date">${dateStr}</div>
+          </div>
+          <div class="re-chevron" id="re-chev-${idx}">›</div>
+        </div>
+        <div class="re-body" id="re-body-${idx}">
+          ${rows}
+          <button class="re-del-btn" onclick="deleteResp('${e.key}',${idx})">🗑️ Supprimer cette réponse</button>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(err){
+    list.innerHTML=`<div class="empty-state"><span class="emoji">⚠️</span><p>Erreur de chargement.<br>${err.message||''}</p></div>`;
+  }
+}
+
+function toggleResp(idx){
+  const body=document.getElementById('re-body-'+idx);
+  const chev=document.getElementById('re-chev-'+idx);
+  const open=body.classList.toggle('open');
+  chev.classList.toggle('open',open);
+}
+async function deleteResp(key,idx){
+  if(!confirm('Supprimer cette réponse ?')) return;
+  try{
+    await window.storage.delete(key, true);
+    document.getElementById('re-'+idx).remove();
+    toast('Réponse supprimée','ok');
+    renderQuizList(); updateStats();
+  }catch(e){ toast('Erreur','err'); }
+}
+
+// ══════════════════════════════════════
+//  SHARE MODAL
+// ══════════════════════════════════════
+async function openShare(i){
+  shareIdx=i;
+  const q=quizzes[i];
+  document.getElementById('share-qname').textContent=q.title;
+  document.getElementById('share-cname').value='';
+  document.getElementById('share-cemail').value='';
+  // Save quiz to shared storage so client can load it
+  try{
+    await window.storage.set('quiz:'+q.id, JSON.stringify(q), true);
+  }catch(e){}
+  updateShareLink();
+  document.getElementById('modal-share').classList.add('show');
+}
+function updateShareLink(){
+  const q=quizzes[shareIdx]; if(!q) return;
+  const cn=document.getElementById('share-cname').value.trim();
+  const base=window.location.href.split('?')[0];
+  let url=`${base}?q=${q.id}`;
+  if(cn) url+=`&client=${encodeURIComponent(cn)}`;
+  document.getElementById('share-link').textContent=url;
+}
+function copyLink(){
+  const link=document.getElementById('share-link').textContent;
+  navigator.clipboard.writeText(link)
+    .then(()=>toast('Lien copié ✓','ok'))
+    .catch(()=>{ const t=document.createElement('textarea'); t.value=link; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); toast('Lien copié ✓','ok'); });
+}
+function sendShareEmail(){
+  const q=quizzes[shareIdx]; if(!q) return;
+  const link=document.getElementById('share-link').textContent;
+  const ce=document.getElementById('share-cemail').value.trim();
+  const cn=document.getElementById('share-cname').value.trim();
+  const subj=encodeURIComponent(`[Bruno Biron Coaching] Votre questionnaire : ${q.title}`);
+  const body=encodeURIComponent(`Bonjour${cn?' '+cn:''},\n\nBruno Biron vous envoie ce questionnaire :\n\n📋 ${q.title}\n${q.description?q.description+'\n':''}\nCliquez ici pour répondre :\n${link}\n\nBonne séance !\nBruno Biron — Conseiller Sportif`);
+  window.location.href=`mailto:${ce}?subject=${subj}&body=${body}`;
+  toast('Email en cours…','info');
+}
+
+// ══════════════════════════════════════
+//  BUILDER
+// ══════════════════════════════════════
+function resetBuilder(){
+  editingIdx=-1;
+  document.getElementById('quiz-title').value='';
+  document.getElementById('quiz-desc').value='';
+  document.getElementById('quiz-email').value='';
+  currentQs=[]; renderBuilderQs();
+}
+function cancelBuilder(){ resetBuilder(); navTo('view-home','nav-home'); }
+function renderBuilderQs(){
+  const list=document.getElementById('questions-list');
+  if(!currentQs.length){ list.innerHTML=`<div class="empty-state"><span class="emoji">📋</span><p>Aucune question.<br>Appuyez sur "＋ Ajouter".</p></div>`; return; }
+  const b={choice:'🔘 Choix',yesno:'✅ Oui/Non',rating:'⭐ Note'};
+  list.innerHTML=currentQs.map((q,i)=>{
+    const opts=q.type==='choice'?`<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px;">${q.options.map(o=>`<span style="background:rgba(41,182,246,.1);border:1px solid rgba(41,182,246,.2);border-radius:4px;padding:2px 7px;font-size:11px;color:var(--sky);font-weight:600;">${esc(o)}</span>`).join('')}</div>`:'';
+    return `<div class="q-card"><div class="q-card-hdr"><div class="q-num">${i+1}</div><div class="q-badge">${b[q.type]}</div><button class="q-del" onclick="removeQ(${i})">✕</button></div><div style="font-size:14px;font-weight:600;line-height:1.4;">${esc(q.text)}</div>${opts}</div>`;
+  }).join('');
+}
+function removeQ(i){ currentQs.splice(i,1); renderBuilderQs(); }
+async function saveQuiz(){
+  const title=document.getElementById('quiz-title').value.trim();
+  if(!title){ toast('Ajoutez un titre','err'); return; }
+  if(!currentQs.length){ toast('Ajoutez au moins une question','err'); return; }
+  const quiz={
+    id:editingIdx>=0?quizzes[editingIdx].id:'q_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    title, description:document.getElementById('quiz-desc').value.trim(),
+    email:document.getElementById('quiz-email').value.trim(),
+    questions:JSON.parse(JSON.stringify(currentQs)),
+    createdAt:new Date().toISOString()
+  };
+  if(editingIdx>=0){ quizzes[editingIdx]=quiz; toast('Modifié ✓','ok'); }
+  else{ quizzes.push(quiz); toast('Créé ✓','ok'); }
+  saveLocal();
+  // Also push to shared storage so clients can load it
+  try{ await window.storage.set('quiz:'+quiz.id, JSON.stringify(quiz), true); }catch(e){}
+  resetBuilder(); renderQuizList();
+  navTo('view-home','nav-home');
+}
+
+// ══════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════
+function openAddQ(){
+  document.getElementById('new-q-text').value='';
+  document.getElementById('new-q-type').value='choice';
+  toggleOptFields();
+  document.getElementById('opts-list').innerHTML='';
+  addOptField(); addOptField();
+  document.getElementById('modal-add-q').classList.add('show');
+  setTimeout(()=>document.getElementById('new-q-text').focus(),350);
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function closeModalIf(e,id){ if(e.target===document.getElementById(id)) closeModal(id); }
+function toggleOptFields(){ document.getElementById('opts-builder').style.display=document.getElementById('new-q-type').value==='choice'?'block':'none'; }
+function addOptField(){ const r=document.createElement('div'); r.className='opt-row'; r.innerHTML=`<input type="text" placeholder="Option…" maxlength="80"><button class="opt-rm" onclick="this.parentNode.remove()">✕</button>`; document.getElementById('opts-list').appendChild(r); }
+function confirmAddQ(){
+  const text=document.getElementById('new-q-text').value.trim();
+  if(!text){ toast('Saisissez la question','err'); return; }
+  const type=document.getElementById('new-q-type').value;
+  let options=[];
+  if(type==='choice'){ options=[...document.querySelectorAll('#opts-list input')].map(i=>i.value.trim()).filter(Boolean); if(options.length<2){ toast('Minimum 2 options','err'); return; } }
+  currentQs.push({text,type,options}); renderBuilderQs(); closeModal('modal-add-q'); toast('Question ajoutée ✓','ok');
+}
+
+// ══════════════════════════════════════
+//  PREVIEW RUNNER
+// ══════════════════════════════════════
+function startPreview(i){ activeQuiz=quizzes[i]; qIdx=0; answers={}; document.getElementById('runner-title').textContent=activeQuiz.title; renderQ(); showView('view-runner'); }
+function renderQ(){
+  const q=activeQuiz.questions[qIdx], total=activeQuiz.questions.length;
+  const pct=Math.round((qIdx/total)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('runner-pct').textContent=pct+'%';
+  document.getElementById('runner-meta').textContent=`Question ${qIdx+1} / ${total}`;
+  document.getElementById('question-block').innerHTML=buildQHTML(q,answers[qIdx],'selAns');
+  const isLast=qIdx===total-1;
+  let nav=qIdx>0?`<button class="btn btn-ghost" onclick="prevQ()">← Précédent</button>`:'';
+  nav+=`<button class="btn btn-primary" onclick="${isLast?'finishPreview()':'nextQ()'}" ${answers[qIdx]?'':'disabled'}>${isLast?'✅ Terminer':'Suivant →'}</button>`;
+  document.getElementById('quiz-nav').innerHTML=nav;
+}
+function selAns(v){ answers[qIdx]=v; renderQ(); }
+function nextQ(){ if(!answers[qIdx]){toast('Sélectionnez','err');return;} qIdx++; renderQ(); window.scrollTo(0,0); }
+function prevQ(){ qIdx--; renderQ(); window.scrollTo(0,0); }
+function finishPreview(){ if(!answers[qIdx]){toast('Sélectionnez','err');return;} document.getElementById('answers-summary').innerHTML=buildAnswerRows(activeQuiz,answers); document.getElementById('send-email').value=activeQuiz.email||''; showView('view-send'); }
+function confirmExit(){ if(Object.keys(answers).length>0&&!confirm('Abandonner ?'))return; showView('view-home'); }
+function sendByEmail(){
+  const email=document.getElementById('send-email').value.trim();
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Email invalide','err');return;}
+  window.location.href=buildMailto(email,activeQuiz,answers,'','');
+  toast('Email ouvert ✓','ok');
+}
+
+// ══════════════════════════════════════
+//  SHARED HELPERS
+// ══════════════════════════════════════
+function buildQHTML(q,cur,fn){
+  const labels=['','Insuffisant','Peut mieux faire','Correct','Bien','Excellent !'];
+  let h=`<div class="q-block"><div class="q-tag">Question ${(urlParam('q')?clientQIdx:qIdx)+1}</div><div class="q-text">${esc(q.text)}</div>`;
+  if(q.type==='choice'){
+    h+=`<div class="choices">`;
+    q.options.forEach(opt=>{ const s=cur===opt?'selected':''; h+=`<button class="choice-btn ${s}" onclick="${fn}('${escJs(opt)}')"><div class="choice-circle"><span class="chk">✓</span></div><span>${esc(opt)}</span></button>`; });
+    h+=`</div>`;
+  } else if(q.type==='yesno'){
+    const y=cur==='Oui'?'selected':'',n=cur==='Non'?'selected':'';
+    h+=`<div class="yesno-row"><button class="yesno-btn yes ${y}" onclick="${fn}('Oui')"><span class="big">👍</span>Oui</button><button class="yesno-btn no ${n}" onclick="${fn}('Non')"><span class="big">👎</span>Non</button></div>`;
+  } else if(q.type==='rating'){
+    h+=`<div class="rating-wrap"><div class="rating-track">`;
+    for(let s=1;s<=5;s++) h+=`<button class="rate-btn ${cur==String(s)?'selected':''}" onclick="${fn}('${s}')">${s}</button>`;
+    h+=`</div><div class="rating-lbl ${cur?'active':''}">${cur?labels[parseInt(cur)]:'Sélectionnez une note'}</div></div>`;
+  }
+  return h+'</div>';
+}
+function buildAnswerRows(quiz,ans){
+  return quiz.questions.map((q,i)=>`
+    <div class="ans-row"><div class="ans-num">${i+1}</div><div class="ans-c"><div class="ans-q">${esc(q.text)}</div><div class="ans-a">${fmtAns(q,ans[i])}</div></div></div>`).join('');
+}
+function fmtAns(q,a){
+  if(q.type==='rating')return '⭐'.repeat(parseInt(a||0))+` — ${a}/5`;
+  if(a==='Oui')return '👍 Oui'; if(a==='Non')return '👎 Non';
+  return esc(a||'—');
+}
+function buildMailto(to,quiz,ans,cn,cc){
+  const subj=encodeURIComponent(`[Bruno Biron Coaching] ${quiz.title}${cn?' — '+cn:''}`);
+  const now=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  let b=`BRUNO BIRON — CONSEILLER SPORTIF\nRÉSULTATS DU QUESTIONNAIRE\n\nFormulaire : ${quiz.title}\n`;
+  if(cn)b+=`Client     : ${cn}\n`;
+  b+=`Date       : ${now}\n`+(quiz.description?`Description: ${quiz.description}\n`:'')+`\n${'─'.repeat(38)}\n\n`;
+  quiz.questions.forEach((q,i)=>{ b+=`Q${i+1}. ${q.text}\n   ➜ ${q.type==='rating'?ans[i]+'/5':ans[i]||'—'}\n\n`; });
+  b+=`${'─'.repeat(38)}\nEnvoyé via Bruno Biron Coaching App`;
+  let m=`mailto:${encodeURIComponent(to)}?subject=${subj}&body=${encodeURIComponent(b)}`;
+  if(cc)m+=`&cc=${encodeURIComponent(cc)}`;
+  return m;
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escJs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+let _tt;
+function toast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=msg;el.className=`toast show ${type}`;clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2700);}
+
+// ══════════════════════════════════════
+//  SEED DATA
+// ══════════════════════════════════════
+function seedData(){
+  if(quizzes.length) return;
+  const seed=[
+    {title:'Bilan de séance',description:'À remplir juste après votre entraînement.',questions:[
+      {text:'Quelle séance venez-vous de réaliser ?',type:'choice',options:['Séance 1 — Squat / Core / Push / Pull / Knee','Séance 2 — Squat / Core / Push / Hip / Knee','Séance 3 — Squat / Core / Push / Cardio']},
+      {text:'Comment s\'est passée la séance de manière générale ?',type:'rating',options:[]},
+      {text:'Avez-vous réalisé tous les exercices prescrits ?',type:'yesno',options:[]},
+      {text:'Quel exercice vous a semblé le plus difficile ?',type:'choice',options:['Planche latérale / ventrale','Split Squat / Demi fente','Floor Press / Overhead Press','Rowing Élastique','Goblet Squat','RDL / Bridge','KB Russian Twist','Jumping Jack / Cardio']},
+      {text:'Intensité globale (RPE) ?',type:'choice',options:['Facile (RPE 4-5)','Engagé (RPE 6-7)','Intense (RPE 8)','Maximum (RPE 9-10)']},
+      {text:'Avez-vous ressenti des douleurs ou gênes ?',type:'yesno',options:[]},
+      {text:'Avez-vous pu respecter les charges prescrites ?',type:'choice',options:['Oui, charges respectées','J\'ai allégé (trop lourd)','J\'ai augmenté (trop léger)','Je n\'avais pas le matériel']},
+    ]},
+    {title:'Suivi RPE par exercice',description:'Indiquez votre ressenti (RPE) pour chaque exercice.',questions:[
+      {text:'SQUAT — Goblet Squat : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'CORE — Planche : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'CORE — KB Russian Twist : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'PUSH — Floor Press / Overhead Press : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'PULL — Rowing Élastique : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'KNEE — Split Squat : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'HIP — Bridge ou RDL : niveau d\'effort ?',type:'choice',options:['Facile — RPE 4','Modéré — RPE 5/6','Engagé — RPE 7','Intense — RPE 8','Pas réalisé']},
+      {text:'La charge utilisée était adaptée ?',type:'choice',options:['Trop légère','Bien adaptée','Un peu trop lourde','Beaucoup trop lourde']},
+    ]},
+    {title:'Retours hebdomadaires',description:'Bilan de fin de semaine — motivation, récupération et ressenti global.',questions:[
+      {text:'Niveau de motivation cette semaine ?',type:'rating',options:[]},
+      {text:'Combien de séances avez-vous réalisées ?',type:'choice',options:['3 séances ✅','2 séances sur 3','1 séance sur 3','Aucune']},
+      {text:'Récupération entre les séances ?',type:'choice',options:['Très bonne','Bonne — légères courbatures','Moyenne','Difficile']},
+      {text:'Avez-vous limité les grignotages ?',type:'choice',options:['Oui, bien maîtrisé 👍','Quelques écarts','Plusieurs écarts','Difficile à respecter']},
+      {text:'Avez-vous écouté un podcast recommandé par Bruno ?',type:'yesno',options:[]},
+      {text:'Niveau d\'énergie cette semaine ?',type:'choice',options:['Excellent','Bon','Moyen','Faible']},
+      {text:'Douleurs ou gênes persistantes à signaler ?',type:'yesno',options:[]},
+    ]}
+  ];
+  seed.forEach(s=>{ quizzes.push({id:'q_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),...s,email:'',createdAt:new Date().toISOString()}); });
+  saveLocal();
+}
+
+init();
+</script>
+</body>
+</html>
